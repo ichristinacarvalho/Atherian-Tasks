@@ -5,7 +5,7 @@ import { db, auth } from "./firebase-config.js";
 import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 //firebase authentication
 import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { verificarOuCriarPerfil, carregarStatus, ganharRecompensa } from "./player.js";
+import { verificarOuCriarPerfil, carregarStatus, ganharRecompensa, removerRecompensa } from "./player.js";
 
 //Armazenar o cancelamento do ouvinte em tempo real do Firestore
 let desinscreverMural = null;
@@ -138,7 +138,7 @@ function renderizarMural() {
                     </div>
                     <div class="d-flex gap-2 mt-3">
                         <button class="btn-concluir btn btn-sm ${estiloBotao}" data-id="${missao.id}" data-status="${missao.concluida}" data-dificuldade="${missao.dificuldade}" data-categoria="${missao.categoria}">${textoBotao} </button>
-                        <button class="btn-execucao btn btn-sm btn-outline-warning" data-id="${missao.id}">Em execução</button>
+                        <button class="btn-execucao btn btn-sm btn-outline-warning" data-id="${missao.id}" data-status="${missao.concluida}" data-dificuldade="${missao.dificuldade}" data-categoria="${missao.categoria}">Em execução</button>
                         <button class="btn-excluir btn btn-sm btn-outline-danger" data-id="${missao.id}">Excluir</button>
                     </div>
                 </div>
@@ -172,27 +172,43 @@ function gerenciarAcoesMural() {
 
             try {
                 let missaoRef = doc(db, "missoes", id);
-                await updateDoc(missaoRef, { concluida: novoStatus });
+                await updateDoc(missaoRef, {
+                    concluida: novoStatus,
+                    status: novoStatus ? "concluida" : "pendente"
+                });
 
-                // Entrega a recompensa apenas quando a missão é marcada como concluída
                 if (novoStatus && auth.currentUser) {
                     await ganharRecompensa(auth.currentUser.uid, dificuldade, categoria);
-                    carregarStatus(auth.currentUser.uid); // Atualiza o status/XP na tela
+                    carregarStatus(auth.currentUser.uid);
+                } else if (!novoStatus && auth.currentUser) {
+                    await removerRecompensa(auth.currentUser.uid, dificuldade, categoria);
+                    carregarStatus(auth.currentUser.uid);
                 }
+
                 console.log("Status atualizado no Firebase com sucesso!");
             } catch (erro) {
                 console.error("Erro ao atualizar no Firebase:", erro);
             }
         }
 
-        // em execução
+ // em execução
         if (elementoClicado.classList.contains("btn-execucao")) {
+            let statusAtual = (elementoClicado.getAttribute("data-status") === "true");
+            let dificuldade = elementoClicado.getAttribute("data-dificuldade");
+            let categoria = elementoClicado.getAttribute("data-categoria");
+            
             try {
                 let missaoRef = doc(db, "missoes", id);
                 await updateDoc(missaoRef, {
                     status: "execucao",
                     concluida: false
                 });
+
+                // Desconta o XP caso a missão já estivesse concluída antes
+                if (statusAtual && auth.currentUser) {
+                    await removerRecompensa(auth.currentUser.uid, dificuldade, categoria);
+                    carregarStatus(auth.currentUser.uid); 
+                }
                 console.log("Missão marcada como em execução! ID:", id);
             } catch (erro) {
                 console.error("Erro ao colocar missão em execução:", erro);

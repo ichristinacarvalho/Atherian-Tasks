@@ -87,3 +87,38 @@ export async function ganharRecompensa(uid, dificuldade, categoria) {
         [`atributos.${categoriaFormatada}`]: atributoAtualizado
     });
 }
+
+// Função para controle de XP infinito
+export async function removerRecompensa(uid, dificuldade, categoria){
+
+        let refPlayer = doc(db, "players", uid);
+
+    let perfilSnap = await getDoc(refPlayer);
+    let dados = perfilSnap.data();
+
+    let xpPerdido = 0;
+
+        if (dificuldade === "lendario") {
+        xpPerdido = 150;
+    } else if (dificuldade === "raro") {
+        xpPerdido = 100;
+    } else if (dificuldade === "comum") {
+        xpPerdido = 50;
+    }
+
+        let novoXp = dados.xpAtual - xpPerdido;
+        if(novoXp < 0){
+            novoXp = 0;
+        }
+let categoriaFormatada = categoria.toLowerCase();
+let atributoAtualizado = (dados.atributos?.[categoriaFormatada] || 0) - 1;
+
+if(atributoAtualizado < 0){
+    atributoAtualizado = 0;
+}
+
+await updateDoc(refPlayer, {
+        xpAtual: novoXp,
+        [`atributos.${categoriaFormatada}`]: atributoAtualizado
+    });
+}
