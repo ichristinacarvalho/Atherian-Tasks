@@ -20,7 +20,8 @@ export async function verificarOuCriarPerfil(usuario) {
                 guerreiro: 0,
                 mago: 0,
                 ladino: 0,
-                clerigo: 0
+                clerigo: 0,
+                ferreiro: 0
             }
         });
         console.log("Ficha de herói forjada com sucesso no banco de dados!");
@@ -42,6 +43,8 @@ export function carregarStatus(uid) {
         document.getElementById("attr-mago").textContent = dados.atributos?.mago || 0;
         document.getElementById("attr-ladino").textContent = dados.atributos?.ladino || 0;
         document.getElementById("attr-clerigo").textContent = dados.atributos?.clerigo || 0;
+        document.getElementById("attr-ferreiro").textContent = dados.atributos?.ferreiro || 0;
+
     });
 }
 
@@ -89,16 +92,16 @@ export async function ganharRecompensa(uid, dificuldade, categoria) {
 }
 
 // Função para controle de XP infinito
-export async function removerRecompensa(uid, dificuldade, categoria){
+export async function removerRecompensa(uid, dificuldade, categoria) {
 
-        let refPlayer = doc(db, "players", uid);
+    let refPlayer = doc(db, "players", uid);
 
     let perfilSnap = await getDoc(refPlayer);
     let dados = perfilSnap.data();
 
     let xpPerdido = 0;
 
-        if (dificuldade === "lendario") {
+    if (dificuldade === "lendario") {
         xpPerdido = 150;
     } else if (dificuldade === "raro") {
         xpPerdido = 100;
@@ -106,18 +109,18 @@ export async function removerRecompensa(uid, dificuldade, categoria){
         xpPerdido = 50;
     }
 
-        let novoXp = dados.xpAtual - xpPerdido;
-        if(novoXp < 0){
-            novoXp = 0;
-        }
-let categoriaFormatada = categoria.toLowerCase();
-let atributoAtualizado = (dados.atributos?.[categoriaFormatada] || 0) - 1;
+    let novoXp = dados.xpAtual - xpPerdido;
+    if (novoXp < 0) {
+        novoXp = 0;
+    }
+    let categoriaFormatada = categoria.toLowerCase();
+    let atributoAtualizado = (dados.atributos?.[categoriaFormatada] || 0) - 1;
 
-if(atributoAtualizado < 0){
-    atributoAtualizado = 0;
-}
+    if (atributoAtualizado < 0) {
+        atributoAtualizado = 0;
+    }
 
-await updateDoc(refPlayer, {
+    await updateDoc(refPlayer, {
         xpAtual: novoXp,
         [`atributos.${categoriaFormatada}`]: atributoAtualizado
     });

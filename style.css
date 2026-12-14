@@ -221,6 +221,9 @@ h2 {
   box-shadow: 0 0 8px rgba(65, 234, 212, 0.3);
 }
 
+.board .bg-ferreiro {
+  background-color: #fd7e14;
+}
 .board {
   padding: 2rem 1rem;
 }

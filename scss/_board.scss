@@ -1,4 +1,7 @@
 .board {
+    .bg-ferreiro{
+        background-color: $bg-ferreiro;
+    }
     padding: 2rem 1rem;
 
     @media (min-width: 768px) {

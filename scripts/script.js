@@ -17,7 +17,8 @@ const coresCategoria = {
     "mago": "bg-info text-dark", // Azul arcano / ciano
     "guerreiro": "bg-danger text-light", // Vermelho sangue/combate
     "ladino": "bg-dark text-light", // Sombra / furtividade
-    "clerigo": "bg-warning text-dark" // Dourado / luz sagrada
+    "clerigo": "bg-success text-light", // Dourado / luz sagrada
+    "ferreiro": "bg-ferreiro"
 };
 
 //cartela de cores dificuldade
@@ -28,7 +29,7 @@ const coresDificuldade = {
 };
 
 const coresFrequencia = {
-    "unica": "bg-success text-light",
+    "unica": "bg-light text-secondary border",
     "diaria": "bg-primary text-light",
     "semanal": "bg-primary text-light"
 };
