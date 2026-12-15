@@ -1,0 +1,10 @@
+.conquista-desbloqueada {
+    border-color: $cor-destaque-ciano !important;
+    box-shadow: 0 0 15px rgba(13, 202, 240, 0.4);
+    background-color: rgba(13, 202, 240, 0.08);
+}
+
+.conquista-bloqueada {
+    opacity: 0.35;
+    filter: grayscale(100%);
+}

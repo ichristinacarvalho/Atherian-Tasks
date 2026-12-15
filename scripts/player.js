@@ -2,6 +2,32 @@
 import { db } from "./firebase-config.js";
 import { doc, getDoc, setDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
+// CONQUISTAS
+const catalogoConquistas = [{
+    id: "primeiros_passos",
+    titulo: "Primeiros passos",
+    descricao: "Alcance o nível 2",
+    icone: "🏆"
+},
+{
+    id: "forjador_iniciante",
+    titulo: "Forjador Iniciante",
+    descricao: "Completar 5 missões de Ferreiro",
+    icone: "⚒️"
+},
+{
+    id: "mente_brilhante",
+    titulo: "Mente Brilhante",
+    descricao: "Completar 5 missões de Mago",
+    icone: "✨"
+},
+{
+    id: "equilibrio",
+    titulo: "Equilíbrio da Guilda",
+    descricao: "Ter pelo menos 1 ponto em todas as 5 classes",
+    icone: "🌱"
+}];
+
 //Função principal
 export async function verificarOuCriarPerfil(usuario) {
 
@@ -22,7 +48,8 @@ export async function verificarOuCriarPerfil(usuario) {
                 ladino: 0,
                 clerigo: 0,
                 ferreiro: 0
-            }
+            },
+            conquistas: []
         });
         console.log("Ficha de herói forjada com sucesso no banco de dados!");
     }
@@ -45,6 +72,7 @@ export function carregarStatus(uid) {
         document.getElementById("attr-clerigo").textContent = dados.atributos?.clerigo || 0;
         document.getElementById("attr-ferreiro").textContent = dados.atributos?.ferreiro || 0;
 
+        renderizarConquistas(dados.conquistas || []);
     });
 }
 
@@ -80,14 +108,47 @@ export async function ganharRecompensa(uid, dificuldade, categoria) {
     }
 
     let categoriaFormatada = categoria.toLowerCase();
-
     let atributoAtualizado = (dados.atributos?.[categoriaFormatada] || 0) + 1;
+    let conquistasAtuais = dados.conquistas || [];
+    let atributosAtualizados = { ...dados.atributos, [categoriaFormatada]: atributoAtualizado };
+
+    // Verificação das conquistas
+    if (novoNivel >= 2 && !conquistasAtuais.includes("primeiros_passos")) {
+        conquistasAtuais.push("primeiros_passos");
+        mostrarToastConquista("primeiros_passos");
+        console.log("Conquista incluída!");
+    }
+
+    if (atributosAtualizados.ferreiro >= 5 && !conquistasAtuais.includes("forjador_iniciante")) {
+        conquistasAtuais.push("forjador_iniciante");
+        mostrarToastConquista("forjador_iniciante");
+        console.log("Conquista incluída!");
+    }
+
+    if (atributosAtualizados.mago >= 5 && !conquistasAtuais.includes("mente_brilhante")) {
+        conquistasAtuais.push("mente_brilhante");
+        mostrarToastConquista("mente_brilhante");
+        console.log("Conquista incluída!");
+    }
+
+    if (atributosAtualizados.guerreiro >= 1 &&
+        atributosAtualizados.mago >= 1 &&
+        atributosAtualizados.ladino >= 1 &&
+        atributosAtualizados.clerigo >= 1 &&
+        atributosAtualizados.ferreiro >= 1 &&
+        !conquistasAtuais.includes("equilibrio")
+    ) {
+        conquistasAtuais.push("equilibrio");
+        mostrarToastConquista("equilibrio");
+        console.log("Conquista incluída!");
+    }
 
     await updateDoc(refPlayer, {
         xpAtual: novoXp,
         nivel: novoNivel,
         xpProximo: novoXpProximo,
-        [`atributos.${categoriaFormatada}`]: atributoAtualizado
+        [`atributos.${categoriaFormatada}`]: atributoAtualizado,
+        conquistas: conquistasAtuais
     });
 }
 
@@ -124,4 +185,38 @@ export async function removerRecompensa(uid, dificuldade, categoria) {
         xpAtual: novoXp,
         [`atributos.${categoriaFormatada}`]: atributoAtualizado
     });
+}
+
+//RENDERIZAR CONQUISTAS
+function renderizarConquistas(conquistasDoJogador) {
+    const listaConquistas = document.getElementById("lista-conquistas");
+    listaConquistas.innerHTML = "";
+
+    catalogoConquistas.forEach((conquista) => {
+        let desbloqueada = conquistasDoJogador.includes(conquista.id);
+
+        listaConquistas.innerHTML += `
+        <div class="d-flex align-items-center gap-3 p-3 mb-2 rounded border ${desbloqueada ? 'conquista-desbloqueada' : 'conquista-bloqueada'}">
+                <span class="fs-2">${conquista.icone}</span>
+                <div>
+                    <strong class="d-block">${conquista.titulo}</strong>
+                    <span class="small text-secondary">${conquista.descricao}</span>
+                </div>
+            </div>`
+    });
+}
+// MOSTRAR TOAST DE CONQUISTA
+function mostrarToastConquista(idConquista) {
+    // Encontrar os dados da conquista no catálogo
+    const conquista = catalogoConquistas.find((item) => item.id === idConquista);
+    if (!conquista) return;
+
+    // Preencher o texto do Toast
+    const textoToast = document.getElementById("toast-conquista-texto");
+    textoToast.innerHTML = `Você desbloqueou: <strong>${conquista.icone} ${conquista.titulo}</strong>`;
+
+    // Abrir o Toast pelo Bootstrap
+    const elementoToast = document.getElementById("toastConquista");
+    const toastBootstrap = new bootstrap.Toast(elementoToast);
+    toastBootstrap.show();
 }
