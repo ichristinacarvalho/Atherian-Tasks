@@ -100,19 +100,28 @@
                 font-size: 2rem;
                 margin-bottom: 0.75rem;
                 line-height: 1;
+                text-align: center;
             }
 
             &__title {
-                color: $cor-destaque-roxo;
+                color: $cor-destaque-ciano;
                 font-size: 1.25rem;
                 font-weight: 700;
                 margin-bottom: 0.75rem;
+                text-align: center;
+                text-shadow: 0 0 10px rgba(13, 202, 240, 0.3);
             }
 
             &__text {
                 color: $cor-texto-claro;
                 line-height: 1.6;
                 margin-bottom: 0;
+                text-align: justify;
+            }
+
+            &__stat{
+                color: $cor-destaque-ciano;
+                text-shadow: 0 0 10px rgba(13, 202, 240, 0.3);
             }
         }
     }

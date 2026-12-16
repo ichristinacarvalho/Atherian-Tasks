@@ -495,17 +495,25 @@ h2 {
   font-size: 2rem;
   margin-bottom: 0.75rem;
   line-height: 1;
+  text-align: center;
 }
 .landing-view .features .feature-card__title {
-  color: #A06CD5;
+  color: #41EAD4;
   font-size: 1.25rem;
   font-weight: 700;
   margin-bottom: 0.75rem;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(13, 202, 240, 0.3);
 }
 .landing-view .features .feature-card__text {
   color: #E2E8F0;
   line-height: 1.6;
   margin-bottom: 0;
+  text-align: justify;
+}
+.landing-view .features .feature-card__stat {
+  color: #41EAD4;
+  text-shadow: 0 0 10px rgba(13, 202, 240, 0.3);
 }
 
 /* Movimentação */
