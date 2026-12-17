@@ -76,10 +76,10 @@ export function carregarStatus(uid) {
     });
 }
 
+//Função de recompensas
 export async function ganharRecompensa(uid, dificuldade, categoria) {
 
     let refPlayer = doc(db, "players", uid);
-
     let perfilSnap = await getDoc(refPlayer);
     let dados = perfilSnap.data();
 
@@ -108,9 +108,16 @@ export async function ganharRecompensa(uid, dificuldade, categoria) {
     }
 
     let categoriaFormatada = categoria.toLowerCase();
+    let novoHp = dados.hp ?? 100;
     let atributoAtualizado = (dados.atributos?.[categoriaFormatada] || 0) + 1;
     let conquistasAtuais = dados.conquistas || [];
     let atributosAtualizados = { ...dados.atributos, [categoriaFormatada]: atributoAtualizado };
+
+
+    //Verificação do HP
+    if (categoriaFormatada === "clerigo") {
+        novoHp = Math.min(100, novoHp + 15);
+    }
 
     // Verificação das conquistas
     if (novoNivel >= 2 && !conquistasAtuais.includes("primeiros_passos")) {
@@ -148,7 +155,34 @@ export async function ganharRecompensa(uid, dificuldade, categoria) {
         nivel: novoNivel,
         xpProximo: novoXpProximo,
         [`atributos.${categoriaFormatada}`]: atributoAtualizado,
-        conquistas: conquistasAtuais
+        conquistas: conquistasAtuais,
+        hp: novoHp
+    });
+}
+
+// Função de dano
+export async function receberDano(uid, dano) {
+
+    let refPlayer = doc(db, "players", uid);
+    let perfilSnap = await getDoc(refPlayer);
+    let dados = perfilSnap.data();
+
+    let novoHp = dados.hp ?? 100;
+    let novoXp = dados.xpAtual;
+    let novoNivel = dados.nivel;
+
+    novoHp = novoHp - dano;
+    if (novoHp <= 0) {
+        novoNivel = Math.max(1, novoNivel - 1);
+        novoXp = 0;
+        novoHp = 100;
+        console.log("O personagem caiu em batalha!")
+    }
+    
+        await updateDoc(refPlayer, {
+        xpAtual: novoXp,
+        nivel: novoNivel,
+        hp: novoHp
     });
 }
 

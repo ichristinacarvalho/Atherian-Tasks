@@ -2,10 +2,10 @@
 //base de dados e serviço de autenticação
 import { db, auth } from "./firebase-config.js";
 //métodos firestore
-import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, where, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 //firebase authentication
 import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-import { verificarOuCriarPerfil, carregarStatus, ganharRecompensa, removerRecompensa } from "./player.js";
+import { verificarOuCriarPerfil, carregarStatus, ganharRecompensa, removerRecompensa, receberDano } from "./player.js";
 
 //Armazenar o cancelamento do ouvinte em tempo real do Firestore
 let desinscreverMural = null;
@@ -192,12 +192,12 @@ function gerenciarAcoesMural() {
             }
         }
 
- // em execução
+        // em execução
         if (elementoClicado.classList.contains("btn-execucao")) {
             let statusAtual = (elementoClicado.getAttribute("data-status") === "true");
             let dificuldade = elementoClicado.getAttribute("data-dificuldade");
             let categoria = elementoClicado.getAttribute("data-categoria");
-            
+
             try {
                 let missaoRef = doc(db, "missoes", id);
                 await updateDoc(missaoRef, {
@@ -208,7 +208,7 @@ function gerenciarAcoesMural() {
                 // Desconta o XP caso a missão já estivesse concluída antes
                 if (statusAtual && auth.currentUser) {
                     await removerRecompensa(auth.currentUser.uid, dificuldade, categoria);
-                    carregarStatus(auth.currentUser.uid); 
+                    carregarStatus(auth.currentUser.uid);
                 }
                 console.log("Missão marcada como em execução! ID:", id);
             } catch (erro) {
@@ -228,6 +228,48 @@ function gerenciarAcoesMural() {
         }
     });
 }
+
+//Verificação da virada de dia
+async function verificarViradaDia(uid) {
+    let hoje = new Date().toLocaleDateString("pt-BR");
+
+    let refPlayer = doc(db, "players", uid);
+    let perfilSnap = await getDoc(refPlayer);
+    let dados = perfilSnap.data();
+
+    if (dados.ultimoAcesso === hoje) {
+        return;
+    }
+
+    if (!dados.ultimoAcesso) {
+        await updateDoc(refPlayer, { ultimoAcesso: hoje });
+        return;
+    }
+
+    let consulta = query(collection(db, "missoes"), where("usuarioId", "==", uid), where("frequencia", "==", "diaria"));
+    let snapshot = await getDocs(consulta);
+    let danoTotal = 0;
+
+    for(const docSnap of snapshot.docs){
+        let missao = docSnap.data();
+        if(!missao.concluida){
+            if(missao.dificuldade === "comum"){
+                danoTotal = danoTotal + 5;
+            } else if(missao.dificuldade === "raro"){
+                danoTotal = danoTotal + 15;
+            } else if(missao.dificuldade === "lendario"){
+                danoTotal = danoTotal + 25;
+            }
+        }else{
+                await updateDoc(docSnap.ref, {concluida: false, status: "pendente"})
+            }
+    }
+    if(danoTotal > 0){
+        await receberDano(uid, danoTotal);
+    }
+    await updateDoc(refPlayer, {ultimoAcesso: hoje});
+}
+
 
 //--- GERENCIAMENTO DA AUTENTICAÇÃO DO USUÁRIO
 function gerenciarAutenticacao() {
@@ -273,6 +315,7 @@ function gerenciarAutenticacao() {
 
             // Verifica ou cria a ficha primeiro
             await verificarOuCriarPerfil(usuario);
+            await verificarViradaDia(usuario.uid);
             carregarStatus(usuario.uid);
 
             // Lista as missões
