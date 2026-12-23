@@ -2,7 +2,7 @@
 
 ![Página inicial do Atherian Tasks](images/preview.png)
 
-=> <a href="https://ichristinacarvalho.github.io/atherian-tasks/">Acesse o site</a>
+=> [Acesse o site](https://ichristinacarvalho.github.io/Atherian-Tasks/)
 
 Bem-vindo ao repositório oficial do **Atherian Tasks**, uma aplicação web interativa desenvolvida para transformar a gestão de tarefas e hábitos diários em uma experiência engajadora através de conceitos de **gamificação e sistema de XP**.
 
