@@ -6,6 +6,8 @@
 
 Bem-vindo ao repositório oficial do **Atherian Tasks**, uma aplicação web interativa desenvolvida para transformar a gestão de tarefas e hábitos diários em uma experiência engajadora através de conceitos de **gamificação e sistema de XP**.
 
+> 🚧 **Em reformulação:** o Atherian Tasks está sendo refeito em React, e o trabalho já começou. A versão publicada é a atual, em JavaScript puro.
+
 ---
 
 ## 🚀 Funcionalidades & Arquitetura
