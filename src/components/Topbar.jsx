@@ -78,7 +78,7 @@ export function Topbar({ usuario, onAbrirFicha, onAbrirConquistas, onLogout }) {
   return (
     <Nav>
       <Inner>
-        <Logo src="/images/Icon AC.png" alt="Atherian Tasks" />
+        <Logo src="./images/Icon AC.png" alt="Atherian Tasks" />
 
         <RightGroup>
           <UserInfo>

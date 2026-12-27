@@ -233,7 +233,7 @@ export function LandingPage({ onLogin }) {
 
             <TopbarNav>
                 <TopbarInner>
-                    <Logo src="/images/Icon AC.png" alt="Atherian Tasks" />
+                    <Logo src="./images/Icon AC.png" alt="Atherian Tasks" />
                     <LoginBtn type="button" onClick={onLogin}>
                         Entrar com Google
                     </LoginBtn>
